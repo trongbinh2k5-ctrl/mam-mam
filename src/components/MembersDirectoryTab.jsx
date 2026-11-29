@@ -13,7 +13,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { formatDateVN, getDaysUntilBirthday } from '../data/members';
+import { ADMIN_MEMBER_ID, formatDateVN, getDaysUntilBirthday } from '../data/members';
 import { uploadImageToCloudinary } from '../services/cloudinary';
 import { compressImage } from '../utils/image';
 import { MemberAvatar } from './MemberAvatar';
@@ -90,6 +90,8 @@ export default function MembersDirectoryTab({
           const isEditing = editingId === member.id;
           const isUploading = uploadingAvatarId === member.id;
           const isCurrentUser = currentMemberName === member.name;
+          const isAdminCard = member.id === ADMIN_MEMBER_ID;
+          const canEditCard = isCurrentUser || (!isAdminCard && !member.passwordHash);
           const daysLeft = getDaysUntilBirthday(member.birthday);
 
           return (
@@ -101,24 +103,30 @@ export default function MembersDirectoryTab({
             >
               <div className={`h-20 bg-gradient-to-r ${member.gradient} opacity-85 relative`}>
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.28),transparent_60%)]" />
-                {isCurrentUser && (
+                {isCurrentUser ? (
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/60 backdrop-blur-md text-[11px] font-bold text-white border border-white/20">
                     Đang là bạn
                   </span>
+                ) : isAdminCard ? (
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/70 backdrop-blur-md text-[11px] font-bold text-emerald-300 border border-emerald-400/35">
+                    Admin 🔒
+                  </span>
+                ) : null}
+                {canEditCard && (
+                  <button
+                    type="button"
+                    onClick={() => (isEditing ? setEditingId(null) : startEdit(member))}
+                    className="absolute top-2.5 right-2.5 p-2.5 rounded-xl bg-black/35 hover:bg-black/55 backdrop-blur-md text-white transition-colors flex items-center justify-center"
+                    title="Chỉnh sửa biệt danh, câu nói & sinh nhật"
+                    aria-label={`Chỉnh sửa hồ sơ ${member.name}`}
+                  >
+                    {isEditing ? (
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Edit3 className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => (isEditing ? setEditingId(null) : startEdit(member))}
-                  className="absolute top-2.5 right-2.5 p-2.5 rounded-xl bg-black/35 hover:bg-black/55 backdrop-blur-md text-white transition-colors flex items-center justify-center"
-                  title="Chỉnh sửa biệt danh, câu nói & sinh nhật"
-                  aria-label={`Chỉnh sửa hồ sơ ${member.name}`}
-                >
-                  {isEditing ? (
-                    <X className="w-4 h-4" aria-hidden="true" />
-                  ) : (
-                    <Edit3 className="w-4 h-4" aria-hidden="true" />
-                  )}
-                </button>
               </div>
 
               <div className="px-4 sm:px-5 pb-5 -mt-12 flex-1 flex flex-col">
@@ -128,28 +136,30 @@ export default function MembersDirectoryTab({
                     size="xl"
                     className="ring-4 ring-slate-900 shadow-2xl"
                   />
-                  <label
-                    className="absolute -bottom-1 -right-1 w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-500 border-2 border-slate-900 text-white flex items-center justify-center cursor-pointer shadow-lg transition-transform hover:scale-105"
-                    title="Đổi ảnh đại diện"
-                    aria-label={`Đổi ảnh đại diện của ${member.name}`}
-                  >
-                    {isUploading ? (
-                      <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Camera className="w-4 h-4" aria-hidden="true" />
-                    )}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      disabled={isUploading}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleAvatarUpload(member, file);
-                        e.target.value = '';
-                      }}
-                    />
-                  </label>
+                  {canEditCard && (
+                    <label
+                      className="absolute -bottom-1 -right-1 w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-500 border-2 border-slate-900 text-white flex items-center justify-center cursor-pointer shadow-lg transition-transform hover:scale-105"
+                      title="Đổi ảnh đại diện"
+                      aria-label={`Đổi ảnh đại diện của ${member.name}`}
+                    >
+                      {isUploading ? (
+                        <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Camera className="w-4 h-4" aria-hidden="true" />
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={isUploading}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleAvatarUpload(member, file);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                  )}
                 </div>
 
                 <div className="text-center mt-3 space-y-1">

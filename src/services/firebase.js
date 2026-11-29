@@ -44,5 +44,6 @@ export const appId =
   'to-2-ky-niem-app';
 
 export const envGroupPin = (import.meta.env.VITE_GROUP_PIN || '').trim();
+export const envAdminPassword = (import.meta.env.VITE_ADMIN_PASSWORD || '').trim();
 export const isFirebaseEnabled = Boolean(auth && db);
 export { app, auth, db };

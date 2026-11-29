@@ -203,9 +203,13 @@ export default function IdentityModal({
             </h1>
             <p className="text-xs text-slate-400">
               {lockedTarget
-                ? 'Tài khoản này đã được Bình duyệt bảo vệ bằng mật khẩu cá nhân'
+                ? lockedTarget.id === ADMIN_MEMBER_ID
+                  ? 'Tài khoản Admin — chỉ Bình Gold mới có quyền vào'
+                  : 'Tài khoản này đã được Bình duyệt bảo vệ bằng mật khẩu cá nhân'
                 : setupTarget
-                ? 'Bạn có muốn đặt mật khẩu bảo vệ trang cá nhân không?'
+                ? setupTarget.id === ADMIN_MEMBER_ID
+                  ? 'Tài khoản Admin bắt buộc có mật khẩu để bảo vệ quyền duyệt'
+                  : 'Bạn có muốn đặt mật khẩu bảo vệ trang cá nhân không?'
                 : 'Chọn tên mình để cá nhân hóa giao diện, thả tim & chốt kèo'}
             </p>
           </div>
@@ -304,7 +308,7 @@ export default function IdentityModal({
             </div>
           </div>
 
-          {!showPassForm ? (
+          {!showPassForm && setupTarget.id !== ADMIN_MEMBER_ID ? (
             <div className="space-y-3">
               <p className="text-sm text-slate-200 leading-relaxed">
                 Bạn hiện chưa đặt mật khẩu cá nhân. Bạn có muốn đặt mật khẩu để không ai bấm nhầm vào trang của bạn không?
@@ -335,7 +339,7 @@ export default function IdentityModal({
             <form onSubmit={handleSubmitPasswordSetup} className="space-y-3">
               <p className="text-xs text-slate-400 leading-relaxed">
                 {setupTarget.id === ADMIN_MEMBER_ID
-                  ? 'Bạn là Bình Gold (Admin) — mật khẩu sẽ được bật ngay lập tức.'
+                  ? 'Tài khoản Bình Gold (Admin) bắt buộc phải có mật khẩu để không ai vào duyệt hộ.'
                   : 'Sau khi bấm xác nhận, yêu cầu sẽ gửi tới Bình Gold duyệt. Trong lúc chờ duyệt bạn vẫn vào web bình thường nhé!'}
               </p>
 
@@ -365,13 +369,15 @@ export default function IdentityModal({
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={handleSkipPasswordSetup}
-                  className="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200"
-                >
-                  Bỏ qua, vào luôn
-                </button>
+                {setupTarget.id !== ADMIN_MEMBER_ID && (
+                  <button
+                    type="button"
+                    onClick={handleSkipPasswordSetup}
+                    className="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200"
+                  >
+                    Bỏ qua, vào luôn
+                  </button>
+                )}
                 <button
                   type="submit"
                   disabled={isChecking}
@@ -409,6 +415,11 @@ export default function IdentityModal({
                       : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-800/60'
                   }`}
                 >
+                  {m.id === ADMIN_MEMBER_ID && (
+                    <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/40 text-[9px] font-extrabold text-emerald-200 uppercase tracking-wider">
+                      Admin
+                    </span>
+                  )}
                   {isSelected && (
                     <span
                       className="absolute top-2 right-2 w-5 h-5 rounded-full bg-indigo-500 flex items-center justify-center"

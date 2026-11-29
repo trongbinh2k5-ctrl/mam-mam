@@ -573,14 +573,14 @@ export default function PersonalizeModal({
               >
                 {isAdmin ? 'Áp dụng mật khẩu ngay' : 'Xác nhận — Bảo Bình duyệt'}
               </button>
-              {member.passwordHash && !member.pendingAction && (
+              {member.passwordHash && !member.pendingAction && !isAdmin && (
                 <button
                   type="button"
                   onClick={handleRequestClearPassword}
                   disabled={isSendingPasswordReq}
                   className="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition-colors"
                 >
-                  {isAdmin ? 'Tắt mật khẩu' : 'Xin gỡ mật khẩu (Bảo Bình duyệt)'}
+                  Xin gỡ mật khẩu (Bảo Bình duyệt)
                 </button>
               )}
             </div>

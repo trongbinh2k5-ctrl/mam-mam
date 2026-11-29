@@ -61,7 +61,14 @@ import {
   getThemePreset,
 } from './data/members';
 import { getOptimizedImageUrl } from './services/cloudinary';
-import { appId, auth, db, envGroupPin, isFirebaseEnabled } from './services/firebase';
+import {
+  appId,
+  auth,
+  db,
+  envAdminPassword,
+  envGroupPin,
+  isFirebaseEnabled,
+} from './services/firebase';
 import { sha256Hex } from './utils/image';
 import {
   isSoundEnabled,
@@ -116,6 +123,8 @@ export default function App() {
   const [pendingMemberToUnlock, setPendingMemberToUnlock] = useState(null);
 
   const [envPinHash, setEnvPinHash] = useState('');
+  const [envAdminHash, setEnvAdminHash] = useState('');
+  const [isEnvHashesReady, setIsEnvHashesReady] = useState(!envGroupPin && !envAdminPassword);
   const [customPinHash, setCustomPinHash] = useState(() => {
     try {
       return localStorage.getItem(STORAGE_KEYS.PIN_HASH) || '';
@@ -160,11 +169,24 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const tasks = [];
     if (!envGroupPin) {
       setEnvPinHash('');
-      return;
+    } else {
+      tasks.push(sha256Hex(envGroupPin).then(setEnvPinHash));
     }
-    sha256Hex(envGroupPin).then(setEnvPinHash);
+
+    if (!envAdminPassword) {
+      setEnvAdminHash('');
+    } else {
+      tasks.push(sha256Hex(envAdminPassword).then(setEnvAdminHash));
+    }
+
+    if (tasks.length === 0) {
+      setIsEnvHashesReady(true);
+    } else {
+      Promise.all(tasks).finally(() => setIsEnvHashesReady(true));
+    }
   }, []);
 
   // Tự động lưu chế độ Local nếu chưa gắn Firebase .env
@@ -308,11 +330,17 @@ export default function App() {
   }, [user, showToast]);
 
   const members = useMemo(() => {
-    return DEFAULT_MEMBERS.map((base) => ({
-      ...base,
-      ...(memberOverrides[base.id] || {}),
-    }));
-  }, [memberOverrides]);
+    return DEFAULT_MEMBERS.map((base) => {
+      const merged = {
+        ...base,
+        ...(memberOverrides[base.id] || {}),
+      };
+      if (base.id === ADMIN_MEMBER_ID && !merged.passwordHash && envAdminHash) {
+        merged.passwordHash = envAdminHash;
+      }
+      return merged;
+    });
+  }, [memberOverrides, envAdminHash]);
 
   const membersMap = useMemo(() => {
     const map = {};
@@ -893,7 +921,7 @@ export default function App() {
 
   // Hỏi "Bạn là ai?" khi mới vào trang web (sau khi mở PIN nếu có)
   useEffect(() => {
-    if (isLocked || isLoadingData || hasPromptedStartup) return;
+    if (isLocked || isLoadingData || !isEnvHashesReady || hasPromptedStartup) return;
     setHasPromptedStartup(true);
 
     if (currentMemberName && membersMap[currentMemberName]) return;
