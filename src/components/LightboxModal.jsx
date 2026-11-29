@@ -22,6 +22,7 @@ export default function LightboxModal({
   members,
   membersMap,
   currentMemberName,
+  onRequireIdentity,
   onClose,
   onPrev,
   onNext,
@@ -35,9 +36,6 @@ export default function LightboxModal({
   onFilterByMember,
   showToast,
 }) {
-  const [commentAuthor, setCommentAuthor] = useState(
-    currentMemberName || members[0]?.name || 'Giang Luộc'
-  );
   const [commentText, setCommentText] = useState('');
   const [isSendingComment, setIsSendingComment] = useState(false);
 
@@ -52,10 +50,6 @@ export default function LightboxModal({
   const [isDeleting, setIsDeleting] = useState(false);
 
   const touchStartX = useRef(0);
-
-  useEffect(() => {
-    setCommentAuthor(currentMemberName || members[0]?.name || 'Giang Luộc');
-  }, [currentMemberName, members]);
 
   useEffect(() => {
     if (memory) {
@@ -108,6 +102,12 @@ export default function LightboxModal({
   const handleCommentSubmit = async (e) => {
     e.preventDefault();
     if (!memory) return;
+    if (!currentMemberName) {
+      showToast('Hãy chọn bạn là ai trước khi bình luận nhé!', 'error');
+      onClose();
+      onRequireIdentity?.();
+      return;
+    }
     const trimmed = commentText.trim();
     if (!trimmed) return;
 
@@ -115,7 +115,7 @@ export default function LightboxModal({
     try {
       await onAddComment(memory.id, {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        author: commentAuthor,
+        author: currentMemberName,
         text: trimmed,
         createdAt: Date.now(),
       });
@@ -531,46 +531,51 @@ export default function LightboxModal({
               onSubmit={handleCommentSubmit}
               className="p-3 sm:p-4 border-t border-slate-800 bg-slate-950/80 space-y-2 shrink-0 safe-pb"
             >
-              <div className="flex items-center gap-2">
-                <label htmlFor="comment-author-select" className="text-xs text-slate-400 shrink-0">
-                  Tên:
-                </label>
-                <select
-                  id="comment-author-select"
-                  value={commentAuthor}
-                  onChange={(e) => setCommentAuthor(e.target.value)}
-                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-base sm:text-xs font-semibold text-indigo-300 outline-none focus:border-indigo-500"
-                >
-                  {members.map((m) => (
-                    <option key={m.id} value={m.name}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && (e.nativeEvent.isComposing || e.keyCode === 229)) {
-                      e.preventDefault();
-                    }
-                  }}
-                  placeholder="Viết bình luận vui vẻ vào đây..."
-                  aria-label="Nội dung bình luận"
-                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-indigo-500 text-base sm:text-sm text-white placeholder-slate-500 outline-none"
-                />
+              {currentMemberName ? (
+                <>
+                  <div className="flex items-center gap-2 text-xs text-slate-400">
+                    <span>Bình luận với tên:</span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 font-bold text-indigo-300">
+                      <MemberAvatar member={membersMap[currentMemberName]} size="xs" />
+                      {currentMemberName}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && (e.nativeEvent.isComposing || e.keyCode === 229)) {
+                          e.preventDefault();
+                        }
+                      }}
+                      placeholder="Viết bình luận vui vẻ vào đây..."
+                      aria-label="Nội dung bình luận"
+                      className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-indigo-500 text-base sm:text-sm text-white placeholder-slate-500 outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!commentText.trim() || isSendingComment}
+                      className="p-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 disabled:opacity-40 text-white transition-all shadow-md shrink-0 flex items-center justify-center"
+                      aria-label="Gửi bình luận"
+                    >
+                      <Send className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </>
+              ) : (
                 <button
-                  type="submit"
-                  disabled={!commentText.trim() || isSendingComment}
-                  className="p-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 disabled:opacity-40 text-white transition-all shadow-md shrink-0 flex items-center justify-center"
-                  aria-label="Gửi bình luận"
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onRequireIdentity?.();
+                  }}
+                  className="w-full py-2.5 px-4 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-200 transition-colors"
                 >
-                  <Send className="w-4 h-4" aria-hidden="true" />
+                  Chọn bạn là ai để viết bình luận
                 </button>
-              </div>
+              )}
             </form>
           </div>
         </div>

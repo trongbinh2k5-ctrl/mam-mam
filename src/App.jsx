@@ -1664,6 +1664,7 @@ export default function App() {
             plans={plans}
             wheelFoods={wheelFoods}
             currentMemberName={currentMemberName}
+            onRequireIdentity={() => setIsIdentityOpen(true)}
             onSaveWheelFoods={setWheelFoods}
             onCreatePlan={handleCreatePlan}
             onVotePlan={handleVotePlan}
@@ -1762,6 +1763,7 @@ export default function App() {
         onClose={() => setIsUploadOpen(false)}
         members={members}
         currentMemberName={currentMemberName}
+        onRequireIdentity={() => setIsIdentityOpen(true)}
         onUploadBatch={handleUploadBatch}
         showToast={showToast}
       />
@@ -1771,6 +1773,7 @@ export default function App() {
         members={members}
         membersMap={membersMap}
         currentMemberName={currentMemberName}
+        onRequireIdentity={() => setIsIdentityOpen(true)}
         onClose={() => setActiveMemoryId(null)}
         hasPrev={activeMemoryIndex > 0}
         hasNext={activeMemoryIndex >= 0 && activeMemoryIndex < filteredMemories.length - 1}

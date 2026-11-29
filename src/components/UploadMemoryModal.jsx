@@ -11,6 +11,7 @@ export default function UploadMemoryModal({
   onClose,
   members,
   currentMemberName,
+  onRequireIdentity,
   onUploadBatch,
   showToast,
 }) {
@@ -19,9 +20,6 @@ export default function UploadMemoryModal({
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [location, setLocation] = useState('');
   const [taggedIds, setTaggedIds] = useState([]);
-  const [uploadedBy, setUploadedBy] = useState(
-    currentMemberName || members[0]?.name || 'Giang Luộc'
-  );
   const [isDragging, setIsDragging] = useState(false);
   const [isCompressing, setIsCompressing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,7 +27,6 @@ export default function UploadMemoryModal({
 
   useEffect(() => {
     if (isOpen) {
-      setUploadedBy(currentMemberName || members[0]?.name || 'Giang Luộc');
       setDate(new Date().toISOString().split('T')[0]);
     } else {
       setImages([]);
@@ -39,7 +36,7 @@ export default function UploadMemoryModal({
       setIsDragging(false);
       setIsCompressing(false);
     }
-  }, [isOpen, currentMemberName, members]);
+  }, [isOpen]);
 
   const processFiles = async (fileList) => {
     const picked = Array.from(fileList || []);
@@ -110,6 +107,12 @@ export default function UploadMemoryModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!currentMemberName) {
+      showToast('Hãy chọn bạn là ai trước khi đăng ảnh nhé!', 'error');
+      onClose();
+      onRequireIdentity?.();
+      return;
+    }
     if (images.length === 0) {
       showToast('Bạn hãy chọn ít nhất một bức ảnh kỷ niệm nhé!', 'error');
       return;
@@ -126,7 +129,7 @@ export default function UploadMemoryModal({
         date,
         location: location.trim(),
         members: taggedIds,
-        uploadedBy,
+        uploadedBy: currentMemberName,
       }));
       await onUploadBatch(payloads);
       onClose();
@@ -411,21 +414,29 @@ export default function UploadMemoryModal({
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
-          <label htmlFor="upload-author" className="text-xs font-semibold text-slate-400">
+          <span className="text-xs font-semibold text-slate-400">
             Người đăng ảnh này:
-          </label>
-          <select
-            id="upload-author"
-            value={uploadedBy}
-            onChange={(e) => setUploadedBy(e.target.value)}
-            className="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-base sm:text-sm text-slate-200 outline-none focus:border-indigo-500"
-          >
-            {members.map((m) => (
-              <option key={m.id} value={m.name}>
-                {m.name}
-              </option>
-            ))}
-          </select>
+          </span>
+          {currentMemberName ? (
+            <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-indigo-200">
+              <MemberAvatar
+                member={members.find((m) => m.name === currentMemberName)}
+                size="xs"
+              />
+              <span>{currentMemberName}</span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onRequireIdentity?.();
+              }}
+              className="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-xs font-bold text-amber-200 hover:bg-amber-500/30 transition-colors"
+            >
+              Chọn tên bạn để đăng ảnh
+            </button>
+          )}
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-1">

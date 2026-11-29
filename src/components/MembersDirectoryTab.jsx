@@ -91,7 +91,8 @@ export default function MembersDirectoryTab({
           const isUploading = uploadingAvatarId === member.id;
           const isCurrentUser = currentMemberName === member.name;
           const isAdminCard = member.id === ADMIN_MEMBER_ID;
-          const canEditCard = isCurrentUser || (!isAdminCard && !member.passwordHash);
+          const isCurrentUserAdmin = currentMemberName === 'Bình Gold';
+          const canEditCard = isCurrentUser || isCurrentUserAdmin;
           const daysLeft = getDaysUntilBirthday(member.birthday);
 
           return (

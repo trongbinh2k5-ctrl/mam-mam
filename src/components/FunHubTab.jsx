@@ -55,6 +55,7 @@ export default function FunHubTab({
   plans,
   wheelFoods,
   currentMemberName,
+  onRequireIdentity,
   onSaveWheelFoods,
   onCreatePlan,
   onVotePlan,
@@ -82,7 +83,16 @@ export default function FunHubTab({
   const [planLocation, setPlanLocation] = useState('');
   const [isSavingPlan, setIsSavingPlan] = useState(false);
 
-  const activeName = currentMemberName || members[0]?.name || 'Giang Luộc';
+  const activeName = currentMemberName || '';
+
+  const handlePlanVoteClick = (planId, status) => {
+    if (!activeName) {
+      showToast('Hãy chọn bạn là ai trước khi chốt kèo nhé!', 'error');
+      onRequireIdentity?.();
+      return;
+    }
+    onVotePlan(planId, activeName, status);
+  };
 
   const wheelItems = useMemo(() => {
     if (wheelMode === 'member') {
@@ -141,6 +151,11 @@ export default function FunHubTab({
 
   const handleCreatePlanSubmit = async (e) => {
     e.preventDefault();
+    if (!activeName) {
+      showToast('Hãy chọn bạn là ai trước khi tạo kèo nhé!', 'error');
+      onRequireIdentity?.();
+      return;
+    }
     if (!planTitle.trim()) {
       showToast('Hãy nhập tên kèo trước nhé!', 'error');
       return;
@@ -490,7 +505,7 @@ export default function FunHubTab({
                     <div className="grid grid-cols-3 gap-2">
                       <button
                         type="button"
-                        onClick={() => onVotePlan(plan.id, activeName, 'going')}
+                        onClick={() => handlePlanVoteClick(plan.id, 'going')}
                         className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-bold transition-all ${
                           myVote === 'going'
                             ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
@@ -502,7 +517,7 @@ export default function FunHubTab({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onVotePlan(plan.id, activeName, 'maybe')}
+                        onClick={() => handlePlanVoteClick(plan.id, 'maybe')}
                         className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-bold transition-all ${
                           myVote === 'maybe'
                             ? 'bg-amber-500/20 border-amber-400 text-amber-200'
@@ -514,7 +529,7 @@ export default function FunHubTab({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onVotePlan(plan.id, activeName, 'busy')}
+                        onClick={() => handlePlanVoteClick(plan.id, 'busy')}
                         className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-bold transition-all ${
                           myVote === 'busy'
                             ? 'bg-rose-500/20 border-rose-400 text-rose-200'
