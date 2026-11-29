@@ -1,0 +1,20 @@
+{
+  "name": "Măm Măm - Kỷ Niệm",
+  "short_name": "Măm Măm",
+  "description": "Kho ảnh kỷ niệm, lịch tụ tập và hồ sơ 8 thành viên Măm Măm",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
